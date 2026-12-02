@@ -1,7 +1,7 @@
 # docker-app
 
 Imagen Docker de la web biblioteca-web (Apache + PHP 8.2) para desplegarla en cualquier servidor con Docker.
-Autor/a: <tu nombre> · 2º DAW · Despliegue de Aplicaciones Web
+Autor/a: Arai · 2º DAW · Despliegue de Aplicaciones Web
 
 ## Requisitos
 
@@ -18,7 +18,7 @@ Autor/a: <tu nombre> · 2º DAW · Despliegue de Aplicaciones Web
 1. Clonar:
 
 ```
-git clone https://github.com/<tu-usuario-github>/docker-app.git
+git clone https://github.com/AraiAres/docker-app.git
 cd docker-app/apache
 git clone https://github.com/AnaFlames/biblioteca-web.git
 ```
@@ -38,6 +38,21 @@ docker run -d --name my-php-container -p 8090:80 my-php-image
 |----------|------------|----------|
 | 8090     | 80         | Apache (web) |
 
-## Pendiente
+## Base de datos
 
-- La base de datos MySQL: la página Libros todavía no funciona.
+- `<CARPETA>/Dockerfile`: imagen `<IMAGEN-BD>` a partir de `mysql:<VERSIÓN>`, con `<ARCHIVO>.sql`
+en `/docker-entrypoint-initdb.d/` (se carga solo la primera vez, con el volumen vacío).
+- Variables: `bd.env` (MYSQL_ROOT_PASSWORD, MYSQL_DATABASE, MYSQL_USER, MYSQL_PASSWORD) y
+`web.env` (<VARIABLES-DE-LA-WEB>). No están en el repositorio: hay que crearlas.
+- Volumen `<VOLUMEN>` en `/var/lib/mysql`. Red `<RED>`. MySQL no publica ningún puerto.
+Arrancar, desde la raíz del repositorio:
+```
+cd <CARPETA> && docker build -t <IMAGEN-BD> . && cd ..
+docker network create <RED>
+docker volume create <VOLUMEN>
+docker run -d --name <CONTENEDOR-BD> --network <RED> --env-file bd.env -v
+<VOLUMEN>:/var/lib/mysql <IMAGEN-BD>
+docker run -d --name <CONTENEDOR-WEB> --network <RED> --env-file web.env -p <PUERTO-SERVIDOR>:80
+<IMAGEN-WEB>
+```
+Empezar de cero (se borran los datos): `docker rm -f <CONTENEDOR-BD>` y `docker volume rm <VOLUMEN>`.
